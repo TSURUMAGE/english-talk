@@ -628,7 +628,7 @@ async function callGeminiAPI(userMessage) {
 
   chatHistory.push({ role: 'user', parts: [{ text: userMessage }] });
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiApiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
 
   const body = {
     system_instruction: { parts: [{ text: chatHistory._systemPrompt || '' }] },
@@ -671,16 +671,17 @@ function parseAiResponse(text) {
 }
 
 async function testApiKey(key) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`;
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: 'Say hello in one word.' }] }],
-      generationConfig: { maxOutputTokens: 10 },
-    }),
-  });
-  return resp.ok;
+  // Use simple GET request to list models - works more reliably on iOS
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${key}&pageSize=1`;
+  try {
+    const resp = await fetch(url);
+    if (resp.ok) return { ok: true };
+    const errData = await resp.json().catch(() => ({}));
+    const msg = errData.error?.message || `HTTP ${resp.status}`;
+    return { ok: false, error: msg };
+  } catch(e) {
+    return { ok: false, error: 'ネットワークエラー: ' + e.message };
+  }
 }
 
 // ============================================================
@@ -978,15 +979,15 @@ async function saveApiKeyAndProceed() {
   status.className = 'apikey-status';
 
   try {
-    const ok = await testApiKey(key);
-    if (ok) {
+    const result = await testApiKey(key);
+    if (result.ok) {
       geminiApiKey = key;
       try { localStorage.setItem('engTalkApiKey', key); } catch(e) {}
       status.textContent = '&#x2705; 接続成功！';
       status.className = 'apikey-status ok';
       setTimeout(() => showScreen('topicSelect'), 600);
     } else {
-      status.innerHTML = '&#x274C; APIキーが無効です。<a class="apikey-link" href="https://aistudio.google.com/apikey" target="_blank">こちら</a>で確認してください。';
+      status.innerHTML = '&#x274C; エラー: ' + result.error + '<br><a class="apikey-link" href="https://aistudio.google.com/apikey" target="_blank">APIキーを確認</a>';
       status.className = 'apikey-status err';
       btn.disabled = false;
       btn.textContent = '保存してフリートークへ';
