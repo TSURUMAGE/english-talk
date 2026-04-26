@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>English Talk - 英会話練習</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #1a1a2e;
+  color: #e0e0e0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ===== Header ===== */
+.header {
+  background: #16213e;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #0f3460;
+  position: sticky; top: 0; z-index: 100;
+}
+.header h1 { font-size: 1.2rem; color: #e94560; }
+.level-badge {
+  background: #e94560;
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.drive-toggle {
+  background: #0f3460;
+  color: #ffd460;
+  border: 2px solid #ffd460;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.drive-toggle.active {
+  background: #ffd460;
+  color: #1a1a2e;
+}
+
+/* ===== Screens ===== */
+.screen { display: none; padding: 16px; padding-bottom: 120px; }
+.screen.active { display: block; }
+
+/* ===== Home Screen ===== */
+.home-title {
+  text-align: center;
+  margin: 30px 0 10px;
+  font-size: 1.5rem;
+  color: #e94560;
+}
+.home-sub {
+  text-align: center;
+  color: #888;
+  margin-bottom: 30px;
+  font-size: 0.95rem;
+}
+.mode-card {
+  background: #16213e;
+  border: 2px solid #0f3460;
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mode-card:active { transform: scale(0.97); background: #1a2744; }
+.mode-icon { font-size: 2.2rem; }
+.mode-info h2 { font-size: 1.1rem; color: #fff; margin-bottom: 4px; }
+.mode-info p { font-size: 0.85rem; color: #888; }
+
+/* ===== Level Select ===== */
+.level-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.level-item {
+  background: #16213e;
+  border: 2px solid #0f3460;
+  border-radius: 14px;
+  padding: 18px 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.level-item.current { border-color: #e94560; }
+.level-item.locked { opacity: 0.45; pointer-events: none; }
+.level-item:active { transform: scale(0.97); }
+.level-name { font-size: 1.05rem; font-weight: 700; color: #fff; }
+.level-desc { font-size: 0.8rem; color: #888; margin-top: 4px; }
+.level-stars { margin-top: 8px; font-size: 1.1rem; }
+.lock-icon {
+  position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+  font-size: 1.5rem; opacity: 0.5;
+}
+.level-progress {
+  height: 4px; background: #0f3460; border-radius: 2px; margin-top: 8px; overflow: hidden;
+}
+.level-progress-bar {
+  height: 100%; background: #e94560; border-radius: 2px; transition: width 0.3s;
+}
+
+/* ===== Scene / Topic Select ===== */
+.scene-grid, .topic-grid { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.scene-card, .topic-card {
+  background: #16213e;
+  border: 2px solid #0f3460;
+  border-radius: 14px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.scene-card:active, .topic-card:active { transform: scale(0.97); }
+.scene-card .emoji { font-size: 1.8rem; margin-bottom: 6px; }
+.scene-card h3, .topic-card h3 { font-size: 1rem; color: #fff; }
+.scene-card p, .topic-card p { font-size: 0.8rem; color: #888; margin-top: 2px; }
+.topic-card { display: flex; align-items: center; gap: 14px; }
+.topic-emoji { font-size: 1.6rem; }
+
+/* ===== Practice Screen ===== */
+.practice-area {
+  background: #16213e;
+  border-radius: 16px;
+  padding: 24px 20px;
+  margin-top: 16px;
+  text-align: center;
+  min-height: 200px;
+}
+.prompt-ja {
+  font-size: 1.2rem;
+  color: #ffd460;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+.prompt-en {
+  font-size: 0.95rem;
+  color: #888;
+  margin-bottom: 16px;
+  font-style: italic;
+  transition: opacity 0.3s;
+}
+.prompt-en.hint-hidden { opacity: 0; }
+.prompt-en.hint-hidden.show { opacity: 1; }
+.user-speech {
+  font-size: 1.3rem;
+  color: #fff;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a2e;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  line-height: 1.4;
+}
+.feedback {
+  font-size: 1rem;
+  padding: 12px;
+  border-radius: 10px;
+  margin-top: 12px;
+  display: none;
+}
+.feedback.great { background: #1b4332; color: #95d5b2; display: block; }
+.feedback.good { background: #3a2e05; color: #ffd460; display: block; }
+.feedback.retry { background: #3d1020; color: #f4a0b5; display: block; }
+.score-display { font-size: 0.9rem; color: #888; margin-top: 8px; }
+
+/* ===== Driving mode indicator ===== */
+.drive-banner {
+  display: none;
+  background: #3a2e05;
+  border: 1px solid #ffd460;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 12px 0;
+  text-align: center;
+  color: #ffd460;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.drive-banner.show { display: block; }
+.voice-cmd-list {
+  font-size: 0.8rem;
+  color: #cca830;
+  margin-top: 6px;
+}
+
+/* ===== Free Talk ===== */
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  max-height: 55vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+.chat-bubble {
+  max-width: 85%;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.chat-bubble.ai {
+  background: #16213e;
+  border: 1px solid #0f3460;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+.chat-bubble.user {
+  background: #0f3460;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+}
+.chat-bubble .ja {
+  font-size: 0.8rem;
+  color: #ffd460;
+  margin-top: 6px;
+  display: block;
+}
+
+/* ===== Buttons ===== */
+.btn-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #16213e;
+  border-top: 2px solid #0f3460;
+  padding: 12px 16px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+.btn {
+  border: none;
+  border-radius: 14px;
+  padding: 16px 24px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn:active { transform: scale(0.95); }
+.btn-primary { background: #e94560; color: #fff; flex: 1; justify-content: center; }
+.btn-secondary { background: #0f3460; color: #e0e0e0; }
+.btn-small { padding: 10px 16px; font-size: 0.85rem; border-radius: 10px; }
+.btn-hint { background: #3a2e05; color: #ffd460; }
+
+.mic-btn {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: #e94560;
+  border: none;
+  color: #fff;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+  flex-shrink: 0;
+}
+.mic-btn.listening {
+  background: #ff6b6b;
+  animation: pulse 1s infinite;
+  box-shadow: 0 4px 30px rgba(233,69,96,0.7);
+}
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.back-btn {
+  background: none; border: none; color: #e94560;
+  font-size: 1.2rem; cursor: pointer; padding: 4px 8px;
+}
+.section-title { font-size: 1.15rem; font-weight: 700; color: #fff; margin-top: 8px; }
+.section-sub { font-size: 0.85rem; color: #888; margin-top: 4px; }
+
+/* ===== Stats ===== */
+.stats-row { display: flex; gap: 12px; margin-top: 20px; }
+.stat-card { flex: 1; background: #16213e; border-radius: 12px; padding: 16px; text-align: center; }
+.stat-num { font-size: 1.5rem; font-weight: 700; color: #e94560; }
+.stat-label { font-size: 0.75rem; color: #888; margin-top: 2px; }
+
+/* ===== Nav counter ===== */
+.nav-counter { text-align: center; color: #888; font-size: 0.85rem; margin-top: 12px; }
+
+/* ===== Voice settings panel ===== */
+.voice-panel {
+  background: #16213e;
+  border: 2px solid #0f3460;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.voice-panel h3 { font-size: 1rem; color: #fff; margin-bottom: 12px; }
+.voice-option {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s;
+}
+.voice-option.selected { border-color: #e94560; background: #1a2744; }
+.voice-option:active { transform: scale(0.97); }
+.vo-name { font-size: 0.9rem; color: #e0e0e0; }
+.vo-quality { font-size: 0.75rem; padding: 2px 8px; border-radius: 8px; }
+.vo-quality.high { background: #1b4332; color: #95d5b2; }
+.vo-quality.mid { background: #3a2e05; color: #ffd460; }
+.vo-quality.low { background: #3d1020; color: #f4a0b5; }
+.test-voice-btn {
+  margin-top: 8px;
+  background: #0f3460;
+  color: #e0e0e0;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: 100%;
+}
+.speed-control { margin-top: 12px; }
+.speed-control label { font-size: 0.85rem; color: #888; }
+.speed-slider {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: #e94560;
+}
+.speed-val { font-size: 0.85rem; color: #e94560; font-weight: 700; }
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #0f3460; border-radius: 2px; }
+
+/* ===== Level-up modal ===== */
+.modal-overlay {
+  display: none; position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  align-items: center; justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-box {
+  background: #16213e; border: 2px solid #e94560; border-radius: 20px;
+  padding: 32px 24px; text-align: center; max-width: 320px; width: 90%;
+}
+.modal-box h2 { font-size: 1.3rem; color: #e94560; margin-bottom: 8px; }
+.modal-box p { color: #ccc; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.5; }
+.modal-box .btn { width: 100%; justify-content: center; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="back-btn" id="backBtn" style="display:none;" onclick="goBack()">&#9664;</button>
+    <h1>English Talk</h1>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="drive-toggle" id="driveToggle" onclick="toggleDriveMode()">&#x1F697; 運転</button>
+    <div class="level-badge" id="levelBadge" onclick="showScreen('level')">Lv.1 中1</div>
+  </div>
+</div>
+
+<!-- ===== HOME SCREEN ===== -->
+<div class="screen active" id="homeScreen">
+  <div class="home-title">英会話練習</div>
+  <div class="home-sub">車の中で、声で学ぼう</div>
+  <div class="drive-banner" id="homeDriveBanner">
+    &#x1F697; <b>運転モード ON</b><br>画面を見なくても音声だけで練習できます
+    <div class="voice-cmd-list">
+      「next」→次へ ｜ 「again」→もう一度 ｜ 「hint」→ヒント
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statPhrases">0</div>
+      <div class="stat-label">練習フレーズ</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statScore">0%</div>
+      <div class="stat-label">正答率</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statStreak">0</div>
+      <div class="stat-label">連続正解</div>
+    </div>
+  </div>
+  <div class="mode-card" onclick="showScreen('sceneSelect')">
+    <div class="mode-icon">&#x1F3AC;</div>
+    <div class="mode-info">
+      <h2>シーン別フレーズ練習</h2>
+      <p>場面ごとの定型フレーズを練習しよう</p>
+    </div>
+  </div>
+  <div class="mode-card" onclick="showScreen('topicSelect')">
+    <div class="mode-icon">&#x1F4AC;</div>
+    <div class="mode-info">
+      <h2>フリートーク</h2>
+      <p>テーマを選んで英語で会話しよう</p>
+    </div>
+  </div>
+  <div class="mode-card" onclick="showScreen('level')">
+    <div class="mode-icon">&#x1F4C8;</div>
+    <div class="mode-info">
+      <h2>レベル設定</h2>
+      <p>現在のレベルを確認・変更</p>
+    </div>
+  </div>
+  <div class="mode-card" onclick="showScreen('voiceSettings')">
+    <div class="mode-icon">&#x1F50A;</div>
+    <div class="mode-info">
+      <h2>音声設定</h2>
+      <p>読み上げ音声の選択・速度調整</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LEVEL SELECT ===== -->
+<div class="screen" id="levelScreen">
+  <div class="section-title">レベル選択</div>
+  <div class="section-sub">練習を重ねると次のレベルが解放されます</div>
+  <div class="level-list" id="levelList"></div>
+</div>
+
+<!-- ===== VOICE SETTINGS ===== -->
+<div class="screen" id="voiceSettingsScreen">
+  <div class="section-title">音声設定</div>
+  <div class="section-sub">読み上げ音声を選んでテストできます</div>
+  <div class="voice-panel">
+    <h3>英語の声を選択</h3>
+    <div id="voiceList">読み込み中...</div>
+    <button class="test-voice-btn" onclick="testVoice()">&#x1F50A; この声でテスト再生</button>
+  </div>
+  <div class="voice-panel">
+    <h3>読み上げ速度</h3>
+    <div class="speed-control">
+      <label>ゆっくり ← → 普通</label>
+      <input type="range" class="speed-slider" id="speedSlider" min="0.5" max="1.2" step="0.05" value="0.8" oninput="updateSpeed(this.value)">
+      <div style="display:flex;justify-content:space-between;">
+        <span class="speed-val" id="speedVal">0.80x</span>
+        <span style="font-size:0.8rem;color:#888;">レベルに合わせて自動調整もされます</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SCENE SELECT ===== -->
+<div class="screen" id="sceneSelectScreen">
+  <div class="section-title">シーンを選ぼう</div>
+  <div class="section-sub" id="sceneSubtitle">レベルに合ったシーンを練習</div>
+  <div class="scene-grid" id="sceneGrid"></div>
+</div>
+
+<!-- ===== PHRASE PRACTICE ===== -->
+<div class="screen" id="practiceScreen">
+  <div class="nav-counter" id="phraseCounter">1 / 5</div>
+  <div class="drive-banner" id="practiceDriveBanner">
+    &#x1F3A4; 音声で操作: 「next」次へ ｜ 「again」もう一度 ｜ 「hint」ヒント表示
+  </div>
+  <div class="practice-area">
+    <div class="prompt-ja" id="promptJa">こんにちは！</div>
+    <div class="prompt-en" id="promptEn">Hello!</div>
+    <div class="user-speech" id="userSpeech">&#x1F3A4; マイクボタンを押して話してください</div>
+    <div class="feedback" id="feedback"></div>
+    <div class="score-display" id="scoreDisplay"></div>
+  </div>
+</div>
+
+<!-- ===== TOPIC SELECT (Free Talk) ===== -->
+<div class="screen" id="topicSelectScreen">
+  <div class="section-title">トピックを選ぼう</div>
+  <div class="section-sub">テーマに沿って英語で会話しよう</div>
+  <div class="topic-grid" id="topicGrid"></div>
+</div>
+
+<!-- ===== FREE TALK ===== -->
+<div class="screen" id="freeTalkScreen">
+  <div class="drive-banner" id="ftDriveBanner">
+    &#x1F3A4; 運転モード: AIが話し終わると自動でマイクがONになります
+  </div>
+  <div class="chat-log" id="chatLog"></div>
+</div>
+
+<!-- ===== BUTTON BAR ===== -->
+<div class="btn-bar" id="btnBar">
+  <button class="btn btn-hint btn-small" id="hintBtn" style="display:none;" onclick="toggleHint()">&#x1F4A1; ヒント</button>
+  <button class="mic-btn" id="micBtn" onclick="toggleMic()">&#x1F3A4;</button>
+  <button class="btn btn-secondary btn-small" id="listenBtn" style="display:none;" onclick="listenExample()">&#x1F50A; 聞く</button>
+  <button class="btn btn-primary btn-small" id="nextBtn" style="display:none;" onclick="nextPhrase()">次へ &#x27A1;</button>
+  <button class="btn btn-secondary btn-small" id="retryBtn" style="display:none;" onclick="retryPhrase()">&#x1F504;</button>
+</div>
+
+<!-- ===== LEVEL UP MODAL ===== -->
+<div class="modal-overlay" id="levelUpModal">
+  <div class="modal-box">
+    <h2 id="modalTitle">&#x1F389; レベルアップ！</h2>
+    <p id="modalMsg">次のレベルが解放されました！</p>
+    <button class="btn btn-primary" onclick="closeLevelUpModal()">OK</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const LEVELS = [
+  { id:1, name:'中学1年', short:'中1', desc:'あいさつ・自己紹介・数字など基本表現', unlockScore: 0 },
+  { id:2, name:'中学2年', short:'中2', desc:'買い物・道案内・過去形を使った会話', unlockScore: 50 },
+  { id:3, name:'中学3年', short:'中3', desc:'意見・比較・少し長めのやり取り', unlockScore: 120 },
+  { id:4, name:'高校基礎', short:'高基礎', desc:'丁寧な表現・仮定法・複雑な会話', unlockScore: 220 },
+  { id:5, name:'日常会話', short:'日常', desc:'ネイティブに近い自然な会話', unlockScore: 350 },
+];
+
+const SCENES = {
+  1: [
+    { id:'greet1', emoji:'&#x1F44B;', name:'あいさつ', desc:'Hello / Hi / Good morning',
+      phrases: [
+        { ja:'こんにちは！', en:'Hello!', accept:['hello','hi','hey'] },
+        { ja:'おはようございます', en:'Good morning.', accept:['good morning'] },
+        { ja:'お元気ですか？', en:'How are you?', accept:['how are you'] },
+        { ja:'元気です、ありがとう', en:"I'm fine, thank you.", accept:["i'm fine","i am fine","im fine","fine thank you","fine thanks"] },
+        { ja:'さようなら', en:'Goodbye.', accept:['goodbye','bye','see you'] },
+      ]
+    },
+    { id:'intro1', emoji:'&#x1F464;', name:'自己紹介', desc:'My name is... / I like...',
+      phrases: [
+        { ja:'私の名前は田中です', en:'My name is Tanaka.', accept:['my name is'] },
+        { ja:'日本から来ました', en:"I'm from Japan.", accept:["i'm from japan","i am from japan","im from japan"] },
+        { ja:'東京に住んでいます', en:'I live in Tokyo.', accept:['i live in'] },
+        { ja:'音楽が好きです', en:'I like music.', accept:['i like music'] },
+        { ja:'はじめまして', en:'Nice to meet you.', accept:['nice to meet you'] },
+      ]
+    },
+    { id:'number1', emoji:'&#x1F522;', name:'数字・時間', desc:'数字や時間の言い方',
+      phrases: [
+        { ja:'今3時です', en:"It's three o'clock.", accept:["it's three","it is three","three o'clock","three oclock"] },
+        { ja:'りんごが2つあります', en:'I have two apples.', accept:['i have two apples','two apples'] },
+        { ja:'私は15歳です', en:"I'm fifteen years old.", accept:["i'm fifteen","i am fifteen","fifteen years old"] },
+        { ja:'電話番号は何ですか？', en:"What's your phone number?", accept:["what's your phone","what is your phone","phone number"] },
+        { ja:'100円です', en:"It's one hundred yen.", accept:['one hundred yen','hundred yen'] },
+      ]
+    },
+    { id:'food1', emoji:'&#x1F354;', name:'食べ物', desc:'好きな食べ物・飲み物',
+      phrases: [
+        { ja:'お腹がすきました', en:"I'm hungry.", accept:["i'm hungry","i am hungry","im hungry"] },
+        { ja:'水をください', en:'Water, please.', accept:['water please','can i have water'] },
+        { ja:'これは何ですか？', en:'What is this?', accept:['what is this',"what's this"] },
+        { ja:'おいしいです！', en:"It's delicious!", accept:["it's delicious","delicious","it is delicious","yummy"] },
+        { ja:'お会計お願いします', en:'Check, please.', accept:['check please','bill please'] },
+      ]
+    },
+  ],
+  2: [
+    { id:'shop2', emoji:'&#x1F6CD;', name:'買い物', desc:'値段を聞く・試着・支払い',
+      phrases: [
+        { ja:'これはいくらですか？', en:'How much is this?', accept:['how much is this','how much does this cost'] },
+        { ja:'試着してもいいですか？', en:'Can I try this on?', accept:['can i try this on','may i try this on'] },
+        { ja:'もう少し小さいのはありますか？', en:'Do you have a smaller one?', accept:['do you have a smaller','smaller one','smaller size'] },
+        { ja:'これをください', en:"I'll take this one.", accept:["i'll take this","i will take this","i want this one"] },
+        { ja:'クレジットカードは使えますか？', en:'Do you accept credit cards?', accept:['credit card','do you accept','can i pay'] },
+      ]
+    },
+    { id:'dir2', emoji:'&#x1F5FA;', name:'道案内', desc:'場所を聞く・道順の説明',
+      phrases: [
+        { ja:'駅はどこですか？', en:'Where is the station?', accept:['where is the station',"where's the station"] },
+        { ja:'まっすぐ行ってください', en:'Go straight ahead.', accept:['go straight','straight ahead'] },
+        { ja:'右に曲がってください', en:'Turn right.', accept:['turn right'] },
+        { ja:'ここから遠いですか？', en:'Is it far from here?', accept:['is it far','far from here'] },
+        { ja:'地図を見せてもらえますか？', en:'Could you show me a map?', accept:['show me a map','could you show','can you show'] },
+      ]
+    },
+    { id:'rest2', emoji:'&#x1F37D;', name:'レストラン', desc:'注文・リクエスト・感想',
+      phrases: [
+        { ja:'2名です', en:'Table for two, please.', accept:['table for two','for two'] },
+        { ja:'メニューを見せてください', en:'May I see the menu?', accept:['menu','may i see the menu','can i see the menu'] },
+        { ja:'おすすめは何ですか？', en:'What do you recommend?', accept:['what do you recommend','recommend'] },
+        { ja:'ステーキをお願いします', en:"I'd like a steak, please.", accept:["i'd like a steak","i would like a steak","steak please"] },
+        { ja:'とてもおいしかったです', en:'It was very delicious.', accept:['it was delicious','it was very delicious','very delicious'] },
+      ]
+    },
+    { id:'past2', emoji:'&#x1F4C5;', name:'昨日のこと', desc:'過去形を使って話す',
+      phrases: [
+        { ja:'昨日映画を見ました', en:'I watched a movie yesterday.', accept:['i watched a movie','watched a movie yesterday'] },
+        { ja:'先週東京に行きました', en:'I went to Tokyo last week.', accept:['i went to tokyo','went to tokyo last week'] },
+        { ja:'朝ごはんに何を食べましたか？', en:'What did you have for breakfast?', accept:['what did you have for breakfast','what did you eat'] },
+        { ja:'とても楽しかったです', en:'It was a lot of fun.', accept:['it was fun','a lot of fun','it was a lot of fun'] },
+        { ja:'友達に会いました', en:'I met my friend.', accept:['i met my friend','met my friend'] },
+      ]
+    },
+  ],
+  3: [
+    { id:'opinion3', emoji:'&#x1F4AD;', name:'意見を言う', desc:'I think... / I believe...',
+      phrases: [
+        { ja:'私はそう思います', en:'I think so.', accept:['i think so'] },
+        { ja:'それは良いアイデアだと思います', en:"I think that's a good idea.", accept:["i think that's a good idea","that's a good idea",'good idea'] },
+        { ja:'私は賛成です', en:'I agree with you.', accept:['i agree','i agree with you'] },
+        { ja:'少し違うと思います', en:"I don't quite agree.", accept:["i don't agree","don't quite agree","i disagree"] },
+        { ja:'理由を説明させてください', en:'Let me explain why.', accept:['let me explain','explain why'] },
+      ]
+    },
+    { id:'compare3', emoji:'&#x2696;', name:'比較する', desc:'bigger than / the most...',
+      phrases: [
+        { ja:'東京は大阪より大きいです', en:'Tokyo is bigger than Osaka.', accept:['tokyo is bigger than osaka','bigger than osaka'] },
+        { ja:'これが一番人気です', en:'This is the most popular.', accept:['the most popular','this is the most popular'] },
+        { ja:'どちらが好きですか？', en:'Which do you prefer?', accept:['which do you prefer','which do you like'] },
+        { ja:'夏より冬の方が好きです', en:'I like winter better than summer.', accept:['i like winter better','winter better than summer','prefer winter'] },
+        { ja:'彼は私と同じくらい背が高い', en:'He is as tall as me.', accept:['as tall as me','he is as tall'] },
+      ]
+    },
+    { id:'travel3', emoji:'&#x2708;', name:'旅行の会話', desc:'空港・ホテル・観光',
+      phrases: [
+        { ja:'チェックインお願いします', en:"I'd like to check in, please.", accept:["i'd like to check in","check in please","i would like to check in"] },
+        { ja:'2泊の予約があります', en:'I have a reservation for two nights.', accept:['reservation for two nights','i have a reservation'] },
+        { ja:'おすすめの観光地はありますか？', en:'Are there any recommended tourist spots?', accept:['recommended','tourist spots','sightseeing','places to visit'] },
+        { ja:'写真を撮ってもらえますか？', en:'Could you take a photo for me?', accept:['take a photo','could you take','take a picture'] },
+        { ja:'何時にチェックアウトですか？', en:'What time is checkout?', accept:['what time is checkout','checkout time','when is checkout'] },
+      ]
+    },
+  ],
+  4: [
+    { id:'polite4', emoji:'&#x1F3A9;', name:'丁寧な表現', desc:'Would you mind... / I was wondering...',
+      phrases: [
+        { ja:'窓を開けていただけますか？', en:'Would you mind opening the window?', accept:['would you mind opening','could you open the window'] },
+        { ja:'お手伝いしましょうか？', en:'Would you like me to help?', accept:['would you like me to help','can i help','shall i help'] },
+        { ja:'ちょっとお聞きしたいのですが', en:'I was wondering if I could ask you something.', accept:['i was wondering','could i ask'] },
+        { ja:'ご迷惑でなければ', en:"If it's not too much trouble.", accept:['not too much trouble',"if you don't mind"] },
+        { ja:'お時間いただきありがとうございます', en:'Thank you for your time.', accept:['thank you for your time','thanks for your time'] },
+      ]
+    },
+    { id:'ifsent4', emoji:'&#x1F914;', name:'仮定の話', desc:'If I were... / I wish...',
+      phrases: [
+        { ja:'もし私があなたなら', en:'If I were you.', accept:['if i were you'] },
+        { ja:'もっと早く知っていればよかった', en:'I wish I had known sooner.', accept:['i wish i had known','wish i knew sooner'] },
+        { ja:'もし時間があれば行くのに', en:'If I had time, I would go.', accept:['if i had time','i would go'] },
+        { ja:'雨が降らなかったらいいのに', en:"I hope it doesn't rain.", accept:["i hope it doesn't rain","hope it won't rain"] },
+        { ja:'もしよろしければ', en:"If you don't mind.", accept:["if you don't mind","if you wouldn't mind"] },
+      ]
+    },
+  ],
+  5: [
+    { id:'idiom5', emoji:'&#x1F4A5;', name:'自然な表現', desc:'日常でよく使う表現',
+      phrases: [
+        { ja:'その気持ちわかるよ', en:'I know how you feel.', accept:['i know how you feel','i understand how you feel'] },
+        { ja:'大したことないよ', en:"It's no big deal.", accept:["it's no big deal","no big deal","not a big deal"] },
+        { ja:'そういう意味じゃないんだ', en:"That's not what I meant.", accept:["that's not what i meant","not what i meant"] },
+        { ja:'話が変わるんだけど', en:'By the way...', accept:['by the way','speaking of which','on another note'] },
+        { ja:'それは状況によるね', en:'It depends on the situation.', accept:['it depends','depends on the situation'] },
+      ]
+    },
+    { id:'biz5', emoji:'&#x1F4BC;', name:'ビジネス会話', desc:'会議・メール・電話応対',
+      phrases: [
+        { ja:'会議を始めましょう', en:"Let's get started with the meeting.", accept:["let's get started","let us get started","shall we begin"] },
+        { ja:'私の考えを共有させてください', en:'Let me share my thoughts.', accept:['let me share','share my thoughts'] },
+        { ja:'折り返しお電話します', en:"I'll call you back.", accept:["i'll call you back","i will call you back","call you back"] },
+        { ja:'メールで詳細をお送りします', en:"I'll send you the details by email.", accept:["i'll send","send you the details","send the details by email"] },
+        { ja:'ご検討いただけますか？', en:'Could you consider this?', accept:['could you consider','would you consider','please consider'] },
+      ]
+    },
+  ],
+};
+
+const TALKS = {
+  1: [
+    { id:'ft_greet1', emoji:'&#x1F44B;', name:'あいさつ会話', desc:'Hello! → How are you?',
+      flow: [
+        { ai:'Hello! How are you?', aiJa:'こんにちは！元気ですか？', expect:['fine','good','great','okay','not bad','so so'], response:"That's great! Nice to talk to you.", responseJa:'それはいいですね！お話できてうれしいです。' },
+        { ai:'Where are you from?', aiJa:'どこの出身ですか？', expect:['japan','tokyo','osaka',"i'm from","i am from"], response:'Oh, nice! Japan is a wonderful country.', responseJa:'いいですね！日本は素晴らしい国です。' },
+        { ai:'What do you like to do?', aiJa:'何をするのが好きですか？', expect:['music','sports','games','reading','cooking','movie','travel','anime'], response:'That sounds fun! I like that too.', responseJa:'楽しそうですね！私もそれが好きです。' },
+        { ai:'Thank you for talking with me! Goodbye!', aiJa:'お話ししてくれてありがとう！さようなら！', expect:['goodbye','bye','see you','thank you','thanks'], response:'See you next time!', responseJa:'また次回！' },
+      ]
+    },
+    { id:'ft_fav1', emoji:'&#x2764;', name:'好きなもの', desc:'I like... / My favorite is...',
+      flow: [
+        { ai:"What's your favorite food?", aiJa:'好きな食べ物は何ですか？', expect:['sushi','ramen','pizza','curry','rice','noodle','meat','fish','chicken','hamburger','pasta'], response:'Yum! That sounds delicious!', responseJa:'おいしそう！' },
+        { ai:"What's your favorite color?", aiJa:'好きな色は何ですか？', expect:['red','blue','green','yellow','black','white','pink','purple','orange'], response:'Nice choice! I like that color too.', responseJa:'いいセンスですね！私もその色好きです。' },
+        { ai:'Do you like sports?', aiJa:'スポーツは好きですか？', expect:['yes','no','soccer','baseball','tennis','basketball','swimming','running','i like',"i don't"], response:"That's cool! Sports are great.", responseJa:'いいですね！スポーツは最高です。' },
+        { ai:'What makes you happy?', aiJa:'何をしている時が幸せですか？', expect:['friends','family','music','eating','sleeping','playing','travel','walking'], response:"That's wonderful! It's good to enjoy life.", responseJa:'素敵ですね！人生を楽しむのは大切です。' },
+      ]
+    },
+  ],
+  2: [
+    { id:'ft_week2', emoji:'&#x1F4C5;', name:'週末の予定', desc:'What did you do? / I went to...',
+      flow: [
+        { ai:'What did you do last weekend?', aiJa:'先週末は何をしましたか？', expect:['went','watched','played','cooked','slept','stayed','visited','ate','read'], response:'That sounds like a nice weekend!', responseJa:'いい週末でしたね！' },
+        { ai:'Who did you spend time with?', aiJa:'誰と過ごしましたか？', expect:['friend','family','alone','by myself','wife','husband','children','dog','cat'], response:'Good company makes everything better.', responseJa:'いい仲間がいると最高です。' },
+        { ai:'What are you going to do next weekend?', aiJa:'次の週末は何をする予定ですか？', expect:['go','visit','play','watch','cook','stay','travel','shop','study'], response:'Sounds like a great plan!', responseJa:'いい計画ですね！' },
+        { ai:"What's your ideal weekend?", aiJa:'理想の週末は？', expect:['relax','sleep','travel','friend','nature','beach','mountain','movie','game'], response:'That sounds perfect! I hope you get to do that soon.', responseJa:'最高ですね！近いうちにできるといいですね。' },
+      ]
+    },
+    { id:'ft_weather2', emoji:'&#x26C5;', name:'天気の話', desc:"It's sunny / I like rainy days",
+      flow: [
+        { ai:"How's the weather today?", aiJa:'今日の天気はどうですか？', expect:['sunny','rainy','cloudy','hot','cold','warm','nice','bad','snowy','windy'], response:'Weather really affects our mood, right?', responseJa:'天気って気分に影響しますよね。' },
+        { ai:"What's your favorite season?", aiJa:'好きな季節は？', expect:['spring','summer','autumn','fall','winter'], response:"That's a lovely season!", responseJa:'いい季節ですね！' },
+        { ai:'What do you like to do on rainy days?', aiJa:'雨の日は何をしますか？', expect:['read','movie','sleep','stay','game','cook','music','home','inside'], response:"That's a cozy way to spend a rainy day!", responseJa:'雨の日のいい過ごし方ですね！' },
+        { ai:'Do you prefer hot weather or cold weather?', aiJa:'暑いのと寒いの、どちらが好きですか？', expect:['hot','cold','warm','cool','summer','winter','prefer'], response:'Everyone has different preferences.', responseJa:'人それぞれ好みがありますね。' },
+      ]
+    },
+  ],
+  3: [
+    { id:'ft_dream3', emoji:'&#x1F31F;', name:'将来の夢', desc:'I want to... / My dream is...',
+      flow: [
+        { ai:"What's your dream for the future?", aiJa:'将来の夢は何ですか？', expect:['want to','dream','travel','business','house','happy','family','work','live'], response:"That's a wonderful dream! I hope it comes true.", responseJa:'素敵な夢ですね！叶うといいですね。' },
+        { ai:'If you could live anywhere, where would you go?', aiJa:'どこにでも住めるとしたら、どこに行きますか？', expect:['america','europe','hawaii','australia','paris','london','new york','beach','countryside'], response:'That would be an amazing place to live!', responseJa:'住んだら最高でしょうね！' },
+        { ai:'What skill would you like to learn?', aiJa:'どんなスキルを身につけたいですか？', expect:['english','cooking','programming','music','sport','art','language','piano','guitar'], response:'Learning new things keeps life exciting.', responseJa:'新しいことを学ぶと人生が楽しくなります。' },
+        { ai:'What advice would you give to your younger self?', aiJa:'若い自分にアドバイスするとしたら？', expect:['study','enjoy','worry','friends','travel','try',"don't",'be','more','less'], response:"That's really wise advice!", responseJa:'本当に賢いアドバイスですね！' },
+      ]
+    },
+  ],
+  4: [
+    { id:'ft_news4', emoji:'&#x1F4F0;', name:'ニュースの話題', desc:'I heard that... / What do you think about...',
+      flow: [
+        { ai:'Have you seen any interesting news lately?', aiJa:'最近面白いニュースを見ましたか？', expect:['yes','no','heard','saw','read','news','about','interesting','technology','sports'], response:"That's interesting! Tell me more.", responseJa:'面白いですね！もっと聞かせてください。' },
+        { ai:'What do you think about technology changing our lives?', aiJa:'テクノロジーが生活を変えることについてどう思いますか？', expect:['think','convenient','good','bad','worry','helpful','changing','important','useful'], response:"That's a thoughtful perspective!", responseJa:'よく考えられた意見ですね！' },
+        { ai:'Do you think social media is good or bad?', aiJa:'SNSは良いと思いますか？悪いと思いますか？', expect:['good','bad','both','depends','useful','dangerous','connect','addictive','helpful'], response:"I see your point. It's a complex topic.", responseJa:'なるほど。確かに複雑な話題ですね。' },
+        { ai:'What change would you like to see in the world?', aiJa:'世界にどんな変化を望みますか？', expect:['peace','environment','education','health','equal','kind','help','better','clean'], response:"That's a beautiful vision for the future.", responseJa:'未来への素敵なビジョンですね。' },
+      ]
+    },
+  ],
+  5: [
+    { id:'ft_deep5', emoji:'&#x1F9E0;', name:'深い会話', desc:'In my opinion... / The thing is...',
+      flow: [
+        { ai:'What does happiness mean to you?', aiJa:'あなたにとって幸せとは？', expect:['family','health','freedom','peace','love','friend','doing','being','having','feel'], response:'Really profound. I appreciate you sharing that.', responseJa:'とても深い答えですね。共有してくれてありがとう。' },
+        { ai:"What's the most important lesson you've learned in life?", aiJa:'人生で学んだ最も大切な教訓は？', expect:['never','always','important','learn','people','time','give','try','kind','patient'], response:'Experience is the best teacher.', responseJa:'経験は最高の先生です。' },
+        { ai:'If you could change one thing about yourself, what would it be?', aiJa:'自分の一つだけ変えられるとしたら？', expect:['more','less','confident','patient','brave','speak','worry','lazy','serious','relax'], response:"Self-awareness is the first step to growth.", responseJa:'自己認識は成長の第一歩です。' },
+        { ai:'What would you say to someone learning English for the first time?', aiJa:'初めて英語を学ぶ人に何と言いますか？', expect:["don't",'keep','practice','enjoy','mistake','try','fun','give','easy','hard'], response:"Wonderful advice! You've come a long way yourself.", responseJa:'素晴らしいアドバイス！あなた自身もよくここまで来ましたね。' },
+      ]
+    },
+  ],
+};
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  level: 1,
+  totalPhrases: 0,
+  totalCorrect: 0,
+  streak: 0,
+  bestStreak: 0,
+  levelScores: {1:0,2:0,3:0,4:0,5:0},
+  unlockedLevels: [1],
+  currentScene: null,
+  currentPhraseIdx: 0,
+  currentTopic: null,
+  currentFlowIdx: 0,
+  screenStack: ['home'],
+  driveMode: false,
+  selectedVoiceURI: null,
+  speechRate: 0.8,
+};
+
+try {
+  const saved = localStorage.getItem('engTalkState');
+  if (saved) { state = { ...state, ...JSON.parse(saved) }; }
+} catch(e) {}
+
+function saveState() {
+  try { localStorage.setItem('engTalkState', JSON.stringify(state)); } catch(e) {}
+}
+
+// ============================================================
+// VOICE ENGINE - High Quality Voice Selection
+// ============================================================
+let allVoices = [];
+let selectedVoice = null;
+let voicesReady = false;
+
+// Score voices by quality (higher = better)
+function scoreVoice(v) {
+  const name = v.name.toLowerCase();
+  const lang = v.lang.toLowerCase();
+  // Must be English
+  if (!lang.startsWith('en')) return -1;
+
+  let score = 0;
+  // Strongly prefer en-US
+  if (lang === 'en-us' || lang === 'en_us') score += 10;
+
+  // Premium / Neural / Enhanced voices (much higher quality)
+  if (name.includes('premium')) score += 100;
+  if (name.includes('neural')) score += 90;
+  if (name.includes('enhanced')) score += 80;
+  if (name.includes('natural')) score += 70;
+  if (name.includes('wavenet')) score += 70;
+
+  // Google voices on Android/Chrome tend to be good
+  if (name.includes('google us english')) score += 60;
+  if (name.includes('google uk english')) score += 55;
+
+  // Apple high quality voices
+  if (name.includes('samantha')) score += 50;  // iOS/macOS
+  if (name.includes('alex')) score += 50;
+  if (name.includes('ava')) score += 50;
+  if (name.includes('tom')) score += 45;
+  if (name.includes('daniel')) score += 45;    // UK English
+  if (name.includes('karen')) score += 45;     // AU English
+  if (name.includes('zoe')) score += 45;
+  if (name.includes('nicky')) score += 40;
+  if (name.includes('allison')) score += 40;
+
+  // Microsoft voices
+  if (name.includes('microsoft zira')) score += 40;
+  if (name.includes('microsoft david')) score += 40;
+  if (name.includes('microsoft mark')) score += 40;
+  if (name.includes('microsoft jenny')) score += 55; // Neural voice
+  if (name.includes('microsoft aria')) score += 55;
+  if (name.includes('microsoft guy')) score += 55;
+
+  // General quality indicators
+  if (name.includes('online')) score += 15;  // Online = uses server = better
+  if (!v.localService) score += 10;          // Non-local usually means cloud-based = better
+  if (name.includes('female')) score += 3;
+  if (name.includes('male') && !name.includes('female')) score += 2;
+
+  // Penalize compact/basic voices
+  if (name.includes('compact')) score -= 20;
+  if (name.includes('espeak')) score -= 30;
+
+  return score;
+}
+
+function getQualityLabel(score) {
+  if (score >= 70) return { text: '高品質', cls: 'high' };
+  if (score >= 30) return { text: '標準', cls: 'mid' };
+  return { text: '基本', cls: 'low' };
+}
+
+function loadVoices() {
+  allVoices = speechSynthesis.getVoices();
+  if (allVoices.length === 0) return;
+  voicesReady = true;
+
+  // Score and sort
+  const scored = allVoices
+    .map(v => ({ voice: v, score: scoreVoice(v) }))
+    .filter(x => x.score >= 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (scored.length === 0) return;
+
+  // Restore saved voice or pick best
+  if (state.selectedVoiceURI) {
+    const found = scored.find(x => x.voice.voiceURI === state.selectedVoiceURI);
+    if (found) { selectedVoice = found.voice; return; }
+  }
+  selectedVoice = scored[0].voice;
+  state.selectedVoiceURI = selectedVoice.voiceURI;
+  saveState();
+}
+
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices(); // try immediately too
+
+function renderVoiceList() {
+  const container = document.getElementById('voiceList');
+  if (!voicesReady || allVoices.length === 0) {
+    container.innerHTML = '<p style="color:#888;">音声を読み込み中... ページを再読み込みしてください</p>';
+    return;
+  }
+  const scored = allVoices
+    .map(v => ({ voice: v, score: scoreVoice(v) }))
+    .filter(x => x.score >= 0)
+    .sort((a, b) => b.score - a.score);
+
+  if (scored.length === 0) {
+    container.innerHTML = '<p style="color:#888;">英語の音声が見つかりません</p>';
+    return;
+  }
+
+  container.innerHTML = '';
+  // Show top 10
+  scored.slice(0, 10).forEach(({ voice, score }) => {
+    const q = getQualityLabel(score);
+    const isSelected = selectedVoice && voice.voiceURI === selectedVoice.voiceURI;
+    const div = document.createElement('div');
+    div.className = 'voice-option' + (isSelected ? ' selected' : '');
+    div.innerHTML = `
+      <span class="vo-name">${voice.name}<br><span style="font-size:0.7rem;color:#666;">${voice.lang}</span></span>
+      <span class="vo-quality ${q.cls}">${q.text}</span>
+    `;
+    div.onclick = () => {
+      selectedVoice = voice;
+      state.selectedVoiceURI = voice.voiceURI;
+      saveState();
+      renderVoiceList();
+    };
+    container.appendChild(div);
+  });
+}
+
+function testVoice() {
+  speak("Hello! How are you? I'm your English conversation partner. Let's practice together!");
+}
+
+function updateSpeed(val) {
+  state.speechRate = parseFloat(val);
+  document.getElementById('speedVal').textContent = val + 'x';
+  saveState();
+}
+
+// ============================================================
+// SPEECH SYNTHESIS (improved)
+// ============================================================
+function speak(text, cb) {
+  speechSynthesis.cancel();
+
+  // Small delay to ensure cancel completes
+  setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+
+    // Use selected high-quality voice
+    if (selectedVoice) {
+      u.voice = selectedVoice;
+    }
+
+    // Speed: user setting adjusted by level
+    const levelAdj = state.level <= 1 ? -0.1 : state.level <= 2 ? -0.05 : state.level <= 3 ? 0 : 0.05;
+    u.rate = Math.max(0.4, Math.min(1.2, state.speechRate + levelAdj));
+    u.pitch = 1.0;
+    u.volume = 1.0;
+
+    if (cb) u.onend = cb;
+
+    u.onerror = (e) => {
+      console.log('Speech error:', e);
+      if (cb) cb();
+    };
+
+    speechSynthesis.speak(u);
+  }, 50);
+}
+
+function speakJa(text, cb) {
+  speechSynthesis.cancel();
+  setTimeout(() => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP';
+    u.rate = 1.0;
+    if (cb) u.onend = cb;
+    speechSynthesis.speak(u);
+  }, 50);
+}
+
+// ============================================================
+// SPEECH RECOGNITION
+// ============================================================
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let isListening = false;
+let currentMode = null; // 'practice' or 'freetalk'
+let awaitingResult = false;
+
+function initRecognition() {
+  if (!SpeechRecognition) {
+    alert('このブラウザは音声認識に対応していません。Chrome をお使いください。');
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 3;
+  recognition.continuous = false;
+
+  recognition.onresult = (e) => {
+    awaitingResult = false;
+    const results = [];
+    for (let i = 0; i < e.results[0].length; i++) {
+      results.push(e.results[0][i].transcript.toLowerCase().trim());
+    }
+    handleSpeechResult(results);
+  };
+  recognition.onerror = (e) => {
+    awaitingResult = false;
+    if (e.error === 'no-speech') {
+      if (currentMode === 'practice') {
+        document.getElementById('userSpeech').textContent = '聞き取れませんでした。もう一度話してください。';
+      }
+      // In drive mode, auto-retry
+      if (state.driveMode && (currentMode === 'practice' || currentMode === 'freetalk')) {
+        setTimeout(() => autoListen(), 1500);
+      }
+    }
+    stopListening();
+  };
+  recognition.onend = () => {
+    stopListening();
+  };
+}
+
+function toggleMic() {
+  if (isListening) {
+    recognition && recognition.stop();
+    stopListening();
+  } else {
+    startListening();
+  }
+}
+
+function startListening() {
+  if (!recognition) initRecognition();
+  if (!recognition) return;
+  // Don't start if synth is speaking
+  if (speechSynthesis.speaking) {
+    setTimeout(() => startListening(), 300);
+    return;
+  }
+  try {
+    recognition.start();
+    isListening = true;
+    awaitingResult = true;
+    document.getElementById('micBtn').classList.add('listening');
+    if (currentMode === 'practice') {
+      document.getElementById('userSpeech').innerHTML = '<span style="color:#e94560;">&#x1F3A4; 聞いています...</span>';
+    }
+  } catch(e) {}
+}
+
+function stopListening() {
+  isListening = false;
+  document.getElementById('micBtn').classList.remove('listening');
+}
+
+function autoListen() {
+  if (!state.driveMode) return;
+  if (speechSynthesis.speaking) {
+    setTimeout(() => autoListen(), 500);
+    return;
+  }
+  startListening();
+}
+
+// ============================================================
+// DRIVING MODE
+// ============================================================
+function toggleDriveMode() {
+  state.driveMode = !state.driveMode;
+  saveState();
+  updateDriveModeUI();
+  if (state.driveMode) {
+    speakJa('運転モードをオンにしました。音声だけで操作できます。', null);
+  }
+}
+
+function updateDriveModeUI() {
+  const toggle = document.getElementById('driveToggle');
+  toggle.classList.toggle('active', state.driveMode);
+  toggle.innerHTML = state.driveMode ? '&#x1F697; 運転ON' : '&#x1F697; 運転';
+
+  document.getElementById('homeDriveBanner').classList.toggle('show', state.driveMode);
+  document.getElementById('practiceDriveBanner').classList.toggle('show', state.driveMode);
+  document.getElementById('ftDriveBanner').classList.toggle('show', state.driveMode);
+}
+
+// Voice command detection - runs on every speech result
+function checkVoiceCommand(text) {
+  const t = text.toLowerCase().trim();
+
+  // Navigation commands
+  if (t === 'next' || t === 'next please' || t.includes('next one')) {
+    if (currentMode === 'practice') { nextPhrase(); return true; }
+  }
+  if (t === 'again' || t === 'repeat' || t === 'one more time' || t.includes('try again')) {
+    if (currentMode === 'practice') { retryPhrase(); return true; }
+  }
+  if (t === 'hint' || t === 'help' || t === 'show me') {
+    if (currentMode === 'practice') { toggleHint(); return true; }
+  }
+  if (t === 'listen' || t === 'play' || t === 'example') {
+    if (currentMode === 'practice') { listenExample(); return true; }
+  }
+  if (t === 'back' || t === 'go back' || t === 'home') {
+    goBack(); return true;
+  }
+  return false;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showScreen(name) {
+  speechSynthesis.cancel();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const map = {
+    home: 'homeScreen', level: 'levelScreen', sceneSelect: 'sceneSelectScreen',
+    practice: 'practiceScreen', topicSelect: 'topicSelectScreen',
+    freeTalk: 'freeTalkScreen', voiceSettings: 'voiceSettingsScreen'
+  };
+  document.getElementById(map[name]).classList.add('active');
+  document.getElementById('backBtn').style.display = name === 'home' ? 'none' : '';
+
+  if (name !== state.screenStack[state.screenStack.length - 1]) {
+    state.screenStack.push(name);
+  }
+  updateBtnBar(name);
+
+  if (name === 'home') renderHome();
+  if (name === 'level') renderLevels();
+  if (name === 'sceneSelect') renderScenes();
+  if (name === 'topicSelect') renderTopics();
+  if (name === 'practice') renderPractice();
+  if (name === 'freeTalk') startFreeTalk();
+  if (name === 'voiceSettings') { renderVoiceList(); document.getElementById('speedSlider').value = state.speechRate; document.getElementById('speedVal').textContent = state.speechRate.toFixed(2) + 'x'; }
+}
+
+function goBack() {
+  speechSynthesis.cancel();
+  if (recognition && isListening) { recognition.stop(); stopListening(); }
+  state.screenStack.pop();
+  const prev = state.screenStack[state.screenStack.length - 1] || 'home';
+  state.screenStack.pop();
+  showScreen(prev);
+}
+
+function updateBtnBar(screen) {
+  const ids = ['hintBtn','listenBtn','nextBtn','retryBtn','micBtn'];
+  ids.forEach(id => document.getElementById(id).style.display = 'none');
+
+  if (screen === 'practice') {
+    currentMode = 'practice';
+    document.getElementById('micBtn').style.display = '';
+    document.getElementById('hintBtn').style.display = '';
+    document.getElementById('listenBtn').style.display = '';
+  } else if (screen === 'freeTalk') {
+    currentMode = 'freetalk';
+    document.getElementById('micBtn').style.display = '';
+  } else {
+    currentMode = null;
+  }
+}
+
+// ============================================================
+// RENDERERS
+// ============================================================
+function renderHome() {
+  document.getElementById('statPhrases').textContent = state.totalPhrases;
+  const pct = state.totalPhrases > 0 ? Math.round(state.totalCorrect / state.totalPhrases * 100) : 0;
+  document.getElementById('statScore').textContent = pct + '%';
+  document.getElementById('statStreak').textContent = state.bestStreak;
+  updateLevelBadge();
+  updateDriveModeUI();
+}
+
+function updateLevelBadge() {
+  const lv = LEVELS.find(l => l.id === state.level);
+  document.getElementById('levelBadge').textContent = 'Lv.' + lv.id + ' ' + lv.short;
+}
+
+function renderLevels() {
+  const list = document.getElementById('levelList');
+  list.innerHTML = '';
+  LEVELS.forEach(lv => {
+    const unlocked = state.unlockedLevels.includes(lv.id);
+    const isCurrent = state.level === lv.id;
+    const score = state.levelScores[lv.id] || 0;
+    const nextLv = LEVELS.find(l => l.id === lv.id + 1);
+    const progressMax = nextLv ? nextLv.unlockScore - lv.unlockScore : 100;
+    const progressVal = Math.min(score, progressMax);
+
+    const div = document.createElement('div');
+    div.className = 'level-item' + (isCurrent ? ' current' : '') + (!unlocked ? ' locked' : '');
+    div.innerHTML = `
+      <div class="level-name">Lv.${lv.id} ${lv.name}</div>
+      <div class="level-desc">${lv.desc}</div>
+      <div class="level-stars">${'\u2605'.repeat(Math.min(5, Math.floor(score/20)))}${'\u2606'.repeat(Math.max(0, 5-Math.floor(score/20)))}</div>
+      <div class="level-progress"><div class="level-progress-bar" style="width:${Math.round(progressVal/progressMax*100)}%"></div></div>
+      ${!unlocked ? '<div class="lock-icon">&#x1F512;</div>' : ''}
+    `;
+    if (unlocked) {
+      div.onclick = () => { state.level = lv.id; saveState(); renderLevels(); updateLevelBadge(); };
+    }
+    list.appendChild(div);
+  });
+}
+
+function renderScenes() {
+  const grid = document.getElementById('sceneGrid');
+  grid.innerHTML = '';
+  const scenes = SCENES[state.level] || [];
+  if (!scenes.length) { grid.innerHTML = '<p style="color:#888;text-align:center;margin-top:40px;">このレベルのシーンは準備中です</p>'; return; }
+  scenes.forEach(sc => {
+    const div = document.createElement('div');
+    div.className = 'scene-card';
+    div.innerHTML = `<div class="emoji">${sc.emoji}</div><h3>${sc.name}</h3><p>${sc.desc}</p>`;
+    div.onclick = () => { state.currentScene = sc; state.currentPhraseIdx = 0; showScreen('practice'); };
+    grid.appendChild(div);
+  });
+}
+
+function renderPractice() {
+  const sc = state.currentScene;
+  if (!sc) return;
+  const idx = state.currentPhraseIdx;
+  const phrase = sc.phrases[idx];
+  document.getElementById('phraseCounter').textContent = `${idx+1} / ${sc.phrases.length}`;
+  document.getElementById('promptJa').textContent = phrase.ja;
+  const enEl = document.getElementById('promptEn');
+  enEl.textContent = phrase.en;
+  enEl.className = 'prompt-en hint-hidden';
+  document.getElementById('userSpeech').innerHTML = '&#x1F3A4; マイクボタンを押して話してください';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('scoreDisplay').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('retryBtn').style.display = 'none';
+
+  // Drive mode: read the prompt in Japanese, then auto-listen
+  if (state.driveMode) {
+    setTimeout(() => {
+      speakJa(phrase.ja, () => {
+        setTimeout(() => autoListen(), 500);
+      });
+    }, 400);
+  }
+}
+
+function renderTopics() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = '';
+  const topics = TALKS[state.level] || [];
+  if (!topics.length) { grid.innerHTML = '<p style="color:#888;text-align:center;margin-top:40px;">このレベルのトピックは準備中です</p>'; return; }
+  topics.forEach(tp => {
+    const div = document.createElement('div');
+    div.className = 'topic-card';
+    div.innerHTML = `<div class="topic-emoji">${tp.emoji}</div><div class="topic-info"><h3>${tp.name}</h3><p>${tp.desc}</p></div>`;
+    div.onclick = () => { state.currentTopic = tp; state.currentFlowIdx = 0; showScreen('freeTalk'); };
+    grid.appendChild(div);
+  });
+}
+
+// ============================================================
+// SPEECH RESULT HANDLER
+// ============================================================
+function handleSpeechResult(alternatives) {
+  // Check voice commands first (drive mode or not)
+  if (checkVoiceCommand(alternatives[0])) return;
+
+  if (currentMode === 'practice') handlePracticeResult(alternatives);
+  else if (currentMode === 'freetalk') handleFreeTalkResult(alternatives);
+}
+
+function handlePracticeResult(alternatives) {
+  const sc = state.currentScene;
+  if (!sc) return;
+  const phrase = sc.phrases[state.currentPhraseIdx];
+  const userText = alternatives[0] || '';
+  document.getElementById('userSpeech').textContent = userText || '(聞き取れませんでした)';
+
+  let matched = false;
+  let bestScore = 0;
+  for (const alt of alternatives) {
+    for (const accept of phrase.accept) {
+      if (alt.includes(accept)) { matched = true; bestScore = 100; break; }
+      const sim = similarity(alt, accept);
+      if (sim > bestScore) bestScore = sim;
+      if (sim > 60) matched = true;
+    }
+    if (matched && bestScore >= 100) break;
+    const sim = similarity(alt, phrase.en.toLowerCase().replace(/[^a-z\s]/g,''));
+    if (sim > bestScore) bestScore = sim;
+    if (sim > 55) matched = true;
+  }
+
+  const fb = document.getElementById('feedback');
+  state.totalPhrases++;
+
+  let feedbackText = '';
+  if (matched && bestScore >= 80) {
+    fb.className = 'feedback great';
+    feedbackText = 'Perfect!';
+    fb.textContent = '\u{1F389} 素晴らしい！パーフェクト！';
+    state.totalCorrect++;
+    state.streak++;
+    addLevelScore(10);
+  } else if (matched) {
+    fb.className = 'feedback good';
+    feedbackText = 'Good job! Almost perfect.';
+    fb.textContent = '\u{1F44D} いいですね！もう少しで完璧です。';
+    state.totalCorrect++;
+    state.streak++;
+    addLevelScore(5);
+  } else {
+    fb.className = 'feedback retry';
+    feedbackText = 'Let\'s try again. The answer is: ' + phrase.en;
+    fb.textContent = '\u{1F504} もう一度チャレンジ！お手本: ' + phrase.en;
+    state.streak = 0;
+    addLevelScore(1);
+  }
+  if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  document.getElementById('scoreDisplay').textContent = `スコア: ${bestScore}% | 連続正解: ${state.streak}`;
+
+  if (state.currentPhraseIdx < sc.phrases.length - 1) {
+    document.getElementById('nextBtn').style.display = '';
+  }
+  document.getElementById('retryBtn').style.display = '';
+  saveState();
+
+  // Drive mode: speak feedback, then auto-advance or wait
+  if (state.driveMode) {
+    if (matched && bestScore >= 80) {
+      speak(feedbackText, () => {
+        // Auto-advance in drive mode
+        if (state.currentPhraseIdx < sc.phrases.length - 1) {
+          setTimeout(() => nextPhrase(), 800);
+        } else {
+          speakJa('このシーンは完了です。おつかれさまでした！', null);
+        }
+      });
+    } else if (matched) {
+      speak(feedbackText, () => {
+        // Read the correct answer, then auto-advance
+        setTimeout(() => {
+          speak(phrase.en, () => {
+            if (state.currentPhraseIdx < sc.phrases.length - 1) {
+              setTimeout(() => nextPhrase(), 800);
+            }
+          });
+        }, 500);
+      });
+    } else {
+      // Wrong answer: read correct, then auto-retry
+      speakJa('もう一度チャレンジ。お手本を聞いてください。', () => {
+        speak(phrase.en, () => {
+          setTimeout(() => autoListen(), 1000);
+        });
+      });
+    }
+  }
+}
+
+function nextPhrase() {
+  state.currentPhraseIdx++;
+  renderPractice();
+}
+
+function retryPhrase() {
+  renderPractice();
+}
+
+function toggleHint() {
+  const el = document.getElementById('promptEn');
+  el.classList.toggle('show');
+  // In drive mode, read the hint
+  if (state.driveMode && el.classList.contains('show')) {
+    speak(el.textContent);
+  }
+}
+
+function listenExample() {
+  const sc = state.currentScene;
+  if (!sc) return;
+  speak(sc.phrases[state.currentPhraseIdx].en, () => {
+    if (state.driveMode) setTimeout(() => autoListen(), 500);
+  });
+}
+
+// ============================================================
+// FREE TALK LOGIC
+// ============================================================
+function startFreeTalk() {
+  const log = document.getElementById('chatLog');
+  log.innerHTML = '';
+  const tp = state.currentTopic;
+  if (!tp) return;
+  state.currentFlowIdx = 0;
+  const step = tp.flow[0];
+  addChatBubble('ai', step.ai, step.aiJa);
+  setTimeout(() => speak(step.ai, () => {
+    // Auto-listen after AI speaks
+    if (state.driveMode) setTimeout(() => autoListen(), 500);
+  }), 400);
+}
+
+function addChatBubble(role, text, ja) {
+  const log = document.getElementById('chatLog');
+  const div = document.createElement('div');
+  div.className = 'chat-bubble ' + role;
+  div.innerHTML = text + (ja ? `<span class="ja">${ja}</span>` : '');
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function handleFreeTalkResult(alternatives) {
+  const tp = state.currentTopic;
+  if (!tp) return;
+  const step = tp.flow[state.currentFlowIdx];
+  const userText = alternatives[0] || '';
+  addChatBubble('user', userText);
+
+  let matched = false;
+  for (const alt of alternatives) {
+    for (const kw of step.expect) {
+      if (alt.includes(kw)) { matched = true; break; }
+    }
+    if (matched) break;
+  }
+
+  state.totalPhrases++;
+  if (matched) { state.totalCorrect++; state.streak++; addLevelScore(5); }
+  else { state.streak = 0; addLevelScore(1); }
+  if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+  saveState();
+
+  setTimeout(() => {
+    addChatBubble('ai', step.response, step.responseJa);
+    speak(step.response, () => {
+      state.currentFlowIdx++;
+      if (state.currentFlowIdx < tp.flow.length) {
+        setTimeout(() => {
+          const next = tp.flow[state.currentFlowIdx];
+          addChatBubble('ai', next.ai, next.aiJa);
+          speak(next.ai, () => {
+            if (state.driveMode) setTimeout(() => autoListen(), 500);
+          });
+        }, 800);
+      } else {
+        setTimeout(() => {
+          addChatBubble('ai', 'Great job! That was a wonderful conversation!', '素晴らしい！いい会話でした！');
+          speak('Great job! That was a wonderful conversation!');
+        }, 800);
+      }
+    });
+  }, 500);
+}
+
+// ============================================================
+// LEVEL SYSTEM
+// ============================================================
+function addLevelScore(points) {
+  state.levelScores[state.level] = (state.levelScores[state.level] || 0) + points;
+  const totalScore = Object.values(state.levelScores).reduce((a,b) => a+b, 0);
+  LEVELS.forEach(lv => {
+    if (!state.unlockedLevels.includes(lv.id) && totalScore >= lv.unlockScore) {
+      state.unlockedLevels.push(lv.id);
+      setTimeout(() => showLevelUpModal(lv), 600);
+    }
+  });
+  saveState();
+}
+
+function showLevelUpModal(lv) {
+  document.getElementById('modalTitle').innerHTML = '\u{1F389} レベルアップ！';
+  document.getElementById('modalMsg').textContent = `Lv.${lv.id} 「${lv.name}」が解放されました！`;
+  document.getElementById('levelUpModal').classList.add('active');
+  if (state.driveMode) {
+    speakJa(`おめでとうございます！レベル${lv.id}、${lv.name}が解放されました！`, null);
+  }
+}
+
+function closeLevelUpModal() {
+  document.getElementById('levelUpModal').classList.remove('active');
+}
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function similarity(a, b) {
+  a = a.toLowerCase().replace(/[^a-z\s]/g,'').trim();
+  b = b.toLowerCase().replace(/[^a-z\s]/g,'').trim();
+  if (a === b) return 100;
+  if (!a.length || !b.length) return 0;
+  const len = Math.max(a.length, b.length);
+  return Math.max(0, Math.round((1 - levenshtein(a, b)/len) * 100));
+}
+
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length:m+1}, () => Array(n+1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initRecognition();
+renderHome();
+</script>
+</body>
+</html>
